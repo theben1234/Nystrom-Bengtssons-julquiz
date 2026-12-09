@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Julspåret</title>
+<style>
+body{margin:0;padding:16px;background:#0d1b35;color:#222;font:18px/1.5 system-ui,sans-serif}
+main{max-width:600px;margin:auto}
+h1{color:#fff;text-align:center}
+.kort{background:#fffaf0;border-radius:14px;padding:16px;margin:0 0 16px}
+label{display:block;padding:8px 0}
+input[type=text]{box-sizing:border-box;width:100%;padding:12px;font:inherit;border:2px solid #aaa;border-radius:8px}
+input[type=radio]{transform:scale(1.4);margin-right:10px}
+button{width:100%;padding:16px;margin:0 0 12px;font:inherit;font-weight:700;color:#fff;background:#1d6b35;border:0;border-radius:10px;cursor:pointer}
+button:disabled{opacity:.5}
+#film{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:14px;margin-bottom:12px;background:#000}
+#film iframe{position:absolute;left:0;top:-50%;width:100%;height:200%;border:0;pointer-events:none}
+.broms{background:#c0182b;font-size:24px}
+[hidden]{display:none!important}
+/* Järnvägstema, helt stillastående */
+body{background:#14100d repeating-linear-gradient(90deg,#2a1a10 0 58px,#1d120b 58px 62px) fixed;font-family:Georgia,serif}
+h1{background:#0f2a22;border:4px double #d6ac55;border-radius:60px;padding:10px;color:#f3d58c;letter-spacing:3px;text-transform:uppercase;font-size:26px}
+.kort{background:#f4e8ca;border:3px solid #b58a3a;border-radius:6px;box-shadow:0 0 0 4px #3a2415,0 8px 18px #0008}
+#resa .kort{background:#111;color:#f7c948;font-family:ui-monospace,monospace}
+button{background:#0f4a39;border:2px solid #d6ac55;border-radius:6px;font-family:Georgia,serif}
+.broms{background:#9e1522}
+#film{border:6px solid #b58a3a;box-sizing:border-box;border-radius:40px 40px 8px 8px}
+.rals{height:34px;margin:8px 0;background:linear-gradient(#0000 6px,#c9c9c9 6px 10px,#0000 10px 24px,#c9c9c9 24px 28px,#0000 28px),repeating-linear-gradient(90deg,#6b4a30 0 12px,#0000 12px 30px)}
+</style></head><body><main>
+<h1>🚂 Julspåret 🎄</h1>
+<div id="start" class="kort"><label for="namn">Skriv ditt namn:</label><input type="text" id="namn" maxlength="30">
+<p>Sätt på ljudet och välj quiz:</p><button type="button" data-quiz="vuxen">Vuxenresan</button><button type="button" data-quiz="barn">Barnresan (fotboll ⚽)</button></div>
+<div id="resa" hidden>
+<div id="film"></div>
+<div class="kort"><p id="nr"></p><h2>Vart är vi på väg?</h2><p id="steg"></p><h3 id="niva"></h3><ul id="text"></ul></div>
+<button type="button" id="broms" class="broms">🛑 Dra i handbromsen</button>
+<div id="gissa" class="kort" hidden><label for="gissning">Din gissning (du har bara en):</label><input type="text" id="gissning" maxlength="60">
+<p></p><button type="button" id="las">Lås gissningen</button><button type="button" id="slapp">Släpp bromsen utan att gissa</button></div>
+</div>
+<form id="quiz" hidden></form>
+<div id="klart" class="kort" hidden><h2>Tack för resan! 🎁</h2><p>Resultatet avslöjas senare.</p><button type="button" onclick="location.reload()">Nästa spelare</button></div>
+<div class="rals" aria-hidden="true"></div>
+</main>
+<script>
+// KLISTRA IN DIN WEBBAPP-ADRESS HÄR (slutar på /exec)
+const URL_SVAR = "";
+const QUIZ={"vuxen": [{"led": [["I antiken hette vi Ancyra.", "En berömd inskrift om kejsar Augustus bedrifter finns bevarad här.", "Frygier, galater och romare har alla satt sina spår hos oss.", "Redan i romarriket var vi huvudort i provinsen Galatien."], ["Ett mjukt och fluffigt garn har fått sitt namn efter vårt gamla namn.", "En långhårig katt bär också vårt gamla namn.", "År 1402 besegrade Timur Lenk en sultan i ett stort slag utanför våra portar.", "Garnet kommer från en get med lång, glänsande päls."], ["Vi ligger på den anatoliska högplatån.", "En landsfader vilar här i ett mäktigt mausoleum.", "En gammal borg, citadellet, blickar ut över staden.", "Ruinerna efter ett stort romerskt bad finns kvar här."], ["1923 blev vi huvudstad i en ny republik.", "Atatürk valde oss framför en betydligt större stad.", "Landets parlament sammanträder här.", "Flygplatsen Esenboğa betjänar oss."], ["Vi är Turkiets näst största stad.", "Vi är huvudstaden, inte Istanbul.", "Vårt namn börjar på A och slutar på a.", "Vi ligger i ett land som sträcker sig över både Europa och Asien."]], "q": [["Vad heter Atatürks mausoleum?", ["Topkapi", "Anıtkabir", "Hagia Sofia"]], ["Vad heter landets valuta?", null], ["Vilket hav ligger norr om landet?", null]], "sok": "Tarkan Simarik", "alt": null, "video": "3HZy6SyEdSQ", "fil": "vuxen1.mp3"}, {"led": [["Staden byggdes ihop av sju öar.", "Fiskarfolket koli hörde till de första invånarna.", "Portugiserna styrde här innan britterna tog över.", "På ön Elefanta strax utanför finns berömda grottempel."], ["1661 ingick vi i hemgiften när en portugisisk prinsessa gifte sig med Englands kung.", "Författaren Rudyard Kipling föddes här.", "Landets första passagerartåg avgick härifrån 1853.", "Cricketlegenden Sachin Tendulkar föddes här."], ["Vid vattnet står en stor triumfbåge, Gateway of India.", "Lyxhotellet Taj Mahal Palace ligger här, långt från det berömda monumentet.", "Matbudbärare kallade dabbawalas levererar tusentals lunchlådor varje dag.", "Strandpromenaden Marine Drive kallas ibland drottningens halsband."], ["Här spelas det in mängder av filmer med sång och dans.", "Filmindustrin kallas Bollywood.", "Lokaltågen här är berömda för att vara fullpackade.", "Vi är huvudstad i delstaten Maharashtra."], ["Vi är Indiens finansiella huvudstad.", "Numera heter vi officiellt Mumbai.", "Vårt gamla namn börjar på B.", "Vi ligger på Indiens västkust."]], "q": [["Vid vilket hav ligger staden?", ["Arabiska havet", "Röda havet", "Sydkinesiska havet"]], ["Vad heter landets valuta?", null], ["Vad hette stadens stora järnvägsstation tidigare?", ["Victoria Terminus", "King's Cross", "Albert Central"]]], "sok": "Queen Bohemian Rhapsody", "alt": null, "video": "75TsJpirX4E", "fil": "vuxen2.mp3"}, {"led": [["Vi har fått vårt namn efter en man vid namn Kramm.", "Sågverk och timmer lade grunden för vårt samhälle.", "Stadsrättigheterna fick vi så sent som 1947.", "Författaren Birger Norman, som skildrat skotten i Ådalen, växte upp i trakten."], ["I vår kommun föll skotten mot ett demonstrationståg i Lunde.", "Hola folkhögskola finns i vår kommun.", "I Sandslån sorterades en gång enorma mängder timmer.", "Nordingrå med sina röda klippor ligger i vår kommun."], ["En mäktig hängbro förbinder vår kommun med grannen i söder.", "Konstparken Mannaminne ligger i vår kommun.", "Älven som rinner förbi oss har flottat enorma mängder timmer.", "Ådalsbanan går rakt igenom vår centralort."], ["Vi ligger i Ångermanland.", "Vi kallas ofta porten till Höga kusten.", "Vi hör till Västernorrlands län.", "Vårt län har residensstaden Härnösand."], ["Vi är en mindre stad norr om Härnösand.", "Vårt namn börjar på Kram.", "Vårt namn slutar på fors.", "Vi ligger i Norrland."]], "q": [["Vilket år föll skotten i Ådalen?", ["1917", "1931", "1945"]], ["Vilken stor älv rinner genom kommunen?", null], ["Vad heter den kända klyftan i Skuleskogens nationalpark?", ["Slåttdalsskrevan", "Kungsklyftan", "Trollkyrkan"]]], "sok": "ABBA Dancing Queen", "alt": null, "video": "4un6tbbJ8ng", "fil": "vuxen3.mp3"}], "barn": [{"led": [["Här spelar fotbollslaget Crystal Palace.", "Laget Fulham kommer härifrån.", "Laget Brentford hör också hemma här.", "Laget Millwall kommer härifrån."], ["Tottenham kommer härifrån.", "West Ham spelar sina matcher här.", "Spelaren Son var länge en stjärna i ett lag härifrån.", "EM-finalen 2021 spelades här."], ["Arsenal spelar här.", "Arsenals arena heter Emirates.", "Arsenals tröjor är röda med vita ärmar.", "Fotbollsklubben Queens Park Rangers spelar här."], ["Chelsea spelar här.", "Den jättestora arenan Wembley finns här.", "Englands landslag spelar ofta hemmamatcher här.", "Kungen har palatset Buckingham Palace här."], ["Vi är i Englands huvudstad.", "Klockan Big Ben finns här.", "Stadens namn börjar på L.", "Här kör röda dubbeldäckarbussar."]], "q": [["I vilket land ligger staden?", ["England", "Spanien", "Norge"]], ["Vad är Big Ben känd för?", ["En klocka", "En bil", "En båt"]], ["Vilken färg har de kända bussarna?", ["Röd", "Rosa", "Svart"]]], "sok": "Michael Jackson Beat It", "alt": ["Loreen", "Theoz", "Michael Jackson"], "video": "0W6SbnCX6aY", "fil": "barn1.mp3"}, {"led": [["Här spelar fotbollslaget Union.", "Union har arenan An der Alten Försterei.", "Union brukar spela i röda tröjor.", "Unions supportrar ropar Eisern Union."], ["Laget Hertha kommer härifrån.", "Hertha brukar spela i blått och vitt.", "Hertha spelar på en stor olympiastadion.", "Herthas maskot är en björn."], ["VM-finalen 2006 spelades här.", "Italien vann VM här efter straffar.", "EM-finalen 2024 spelades också här.", "Champions League-finalen 2015 spelades här."], ["Tysklands cupfinal spelas här varje år.", "Här finns den kända porten Brandenburger Tor.", "En lång mur delade en gång staden.", "Ett mycket högt tv-torn syns över hela staden."], ["Vi är i Tysklands huvudstad.", "Stadens symbol är en björn.", "Stadens namn börjar på B.", "Här pratar man tyska."]], "q": [["Vilket djur är stadens symbol?", ["Björn", "Giraff", "Pingvin"]], ["Vilket språk pratar man här?", ["Tyska", "Franska", "Danska"]], ["Vilka färger har landets flagga?", ["Svart, röd och gul", "Blå och gul", "Grön och vit"]]], "sok": "Theoz Mer av dig", "alt": ["Loreen", "Theoz", "Michael Jackson"], "video": "aftx5_wMZzs", "fil": "barn2.mp3"}, {"led": [["Fotbollslaget Brommapojkarna kommer härifrån.", "Laget Hammarby spelar här.", "Hammarbys tröjor är ofta grönvita.", "Fotbollsklubben IF Brommapojkarna är känd för sin stora ungdomsverksamhet."], ["Djurgårdens lag kommer härifrån.", "Djurgårdens tröjor är blårandiga.", "Hammarby och Djurgården delar på en arena här.", "Hammarbys supportrar sjunger ofta om Södermalm."], ["AIK hör hemma här.", "AIK spelar ofta i svarta tröjor.", "Derbyn mellan AIK och Djurgården lockar stor publik här.", "AIK kallas för Gnaget."], ["Sveriges landslag spelar på nationalarenan alldeles intill.", "Kungen har sitt slott här.", "Staden är byggd på många öar.", "Här finns nöjesparken Gröna Lund."], ["Vi är i Sveriges huvudstad.", "Här åker man tunnelbana.", "Stadens namn börjar på S.", "Här finns Gamla stan."]], "q": [["Var arbetar kungen i den här staden?", ["På slottet", "I en koja", "På en båt"]], ["Vilka färger har landets flagga?", ["Blå och gul", "Röd och vit", "Grön och svart"]], ["Vad heter tågen som kör under marken här?", ["Tunnelbana", "Bergochdalbana", "Linbana"]]], "sok": "Loreen Tattoo", "alt": ["Loreen", "Theoz", "Michael Jackson"], "video": "VBN0rmwHwMk", "fil": "barn3.mp3"}]};
+
+const $=s=>document.getElementById(s);
+const POANG=[10,8,6,4,2];
+let quiz,namn,id,stad,niva,svar,timer,varv=0;
+const ljud=new Audio();
+
+function video(cmd){const f=$("film").firstChild;if(f)f.contentWindow.postMessage(JSON.stringify({event:"command",func:cmd,args:[]}),"*")}
+// Manliga svenska röster, de mest naturliga först
+function hittaRost(){
+  const sv=speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith("sv"));
+  for(const n of [/mattias/i,/oskar/i,/bengt/i]){const v=sv.find(v=>n.test(v.name));if(v)return v}
+  return sv[0];
+}
+function tala(text,klar){
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);u.lang="sv-SE";u.rate=.92;
+  const r=hittaRost();if(r)u.voice=r;
+  u.onend=klar;speechSynthesis.speak(u);
+}
+function visa(v){["start","resa","quiz","klart"].forEach(x=>$(x).hidden=x!==v);scrollTo(0,0)}
+function stanna(){varv++;video("pauseVideo");clearTimeout(timer);speechSynthesis.cancel()}
+
+function ledtrad(){
+  video("playVideo");
+  const lista=QUIZ[quiz][stad].led[niva];
+  $("niva").textContent=POANG[niva]+" poäng";
+  $("text").innerHTML=lista.map(l=>`<li>${l}</li>`).join("");
+  $("steg").innerHTML=POANG.map((p,n)=>n===niva?`<b>[${p}]</b>`:p).join(" · ");
+  const nu=++varv;
+  let vidare=false;
+  const nasta=ms=>{if(nu!==varv||vidare&&ms>9000)return;clearTimeout(timer);
+    timer=setTimeout(()=>{if(nu!==varv)return;if(niva<4){niva++;ledtrad()}else broms(true)},ms)};
+  nasta(40000); // reserv om rösten inte fungerar
+  tala((niva?"":"Vart är vi på väg? ")+POANG[niva]+" poäng. "+lista.join(" "),()=>{nasta(6000);vidare=true});
+}
+function resa(){niva=0;$("nr").textContent=`Resa ${stad+1} av 3`;$("gissa").hidden=true;$("broms").hidden=false;visa("resa");
+  $("film").innerHTML=`<iframe title="Tågresa" allow="autoplay" src="https://www.youtube-nocookie.com/embed/${QUIZ[quiz][stad].video}?autoplay=1&mute=1&controls=0&start=60&playsinline=1&enablejsapi=1&rel=0"></iframe>`;
+  ledtrad()}
+function broms(slut){
+  stanna();$("gissning").value="";$("gissa").hidden=false;$("broms").hidden=true;$("slapp").hidden=slut===true;
+}
+$("broms").onclick=()=>broms(false);
+$("slapp").onclick=()=>{$("gissa").hidden=true;$("broms").hidden=false;ledtrad()};
+$("las").onclick=()=>{
+  const g=$("gissning").value.trim();
+  if(!g)return alert("Skriv din gissning först!");
+  svar.push({fraga:`Resa ${stad+1}: Vart är vi på väg?`,svar:g,varde:POANG[niva]});
+  fragor();
+};
+
+function falt(i,text,alt){
+  return `<div class="kort"><p><b>${text}</b></p>`+(alt?alt.map(a=>`<label><input type="radio" name="f${i}" value="${a}" required> ${a}</label>`).join(""):`<input type="text" name="f${i}" maxlength="100" required aria-label="Ditt svar">`)+`</div>`;
+}
+function musik(sok,fil){
+  const knapp=$("spela");let stopp,reserv="";
+  knapp.textContent="▶ Spela musiken";
+  const s=document.createElement("script");
+  window.itunes=d=>{const r=d.results.find(x=>x.previewUrl);if(r)reserv=r.previewUrl};
+  s.src="https://itunes.apple.com/search?media=music&entity=song&limit=5&country=se&callback=itunes&term="+encodeURIComponent(sok);
+  document.body.appendChild(s);
+  const fel=()=>knapp.textContent="Musiken gick inte att spela. Tryck igen.";
+  // Egen fil i mappen går först, annars Apples smakprov
+  const spela=src=>{ljud.src=src;return ljud.play()};
+  knapp.onclick=()=>{
+    clearTimeout(stopp);
+    spela(fil).catch(()=>reserv?spela(reserv):Promise.reject()).then(()=>{knapp.textContent="🎵 Spelar...";stopp=setTimeout(()=>ljud.pause(),20000)}).catch(fel);
+  };
+}
+function fragor(){
+  $("film").innerHTML="";
+  const s=QUIZ[quiz][stad];
+  $("quiz").innerHTML=s.q.map((q,i)=>falt(i,q[0],q[1])).join("")+
+   `<div class="kort"><p><b>🎵 Musikfrågan</b></p><button type="button" id="spela"></button></div>`+
+   falt(3,"Vilken artist eller grupp hör du?",s.alt)+`<button id="vidare">${stad<2?"Nästa resa":"Skicka in mina svar"}</button>`;
+  visa("quiz");musik(s.sok,s.fil);
+}
+$("quiz").onsubmit=async e=>{
+  e.preventDefault();ljud.pause();
+  const data=new FormData(e.target),s=QUIZ[quiz][stad];
+  const nya=[...s.q.map(q=>q[0]),"Musikfrågan"].map((f,i)=>({fraga:`Resa ${stad+1}: ${f}`,svar:data.get("f"+i).trim(),varde:1}));
+  if(stad<2){svar.push(...nya);stad++;return resa()}
+  if(!URL_SVAR)return alert("Sidan är inte kopplad till kalkylarket ännu.");
+  const knapp=$("vidare");knapp.disabled=true;knapp.textContent="Skickar...";
+  try{
+    const r=await fetch(URL_SVAR,{method:"POST",body:JSON.stringify({id,namn,quiz,svar:[...svar,...nya]})});
+    if(!(await r.json()).ok)throw new Error();
+    visa("klart");
+  }catch{knapp.disabled=false;knapp.textContent="Försök skicka igen";alert("Det gick inte att skicka. Försök igen.")}
+};
+document.querySelectorAll("[data-quiz]").forEach(k=>k.onclick=()=>{
+  namn=$("namn").value.trim();if(!namn)return alert("Skriv ditt namn först!");
+  quiz=k.dataset.quiz;id=Date.now()+"-"+Math.random().toString(36).slice(2);stad=0;svar=[];resa();
+});
+</script></body></html>
