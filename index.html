@@ -110,7 +110,7 @@ function hittaRost(){
 }
 function tala(text,klar){
   speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text);u.lang="sv-SE";u.rate=.92;
+  const u=new SpeechSynthesisUtterance(text);u.lang="sv-SE";u.rate=.88;u.pitch=.7;
   const r=hittaRost();if(r)u.voice=r;
   u.onend=klar;speechSynthesis.speak(u);
 }
@@ -167,7 +167,7 @@ function visaSvar(){
 
 // ---- Tågresan ----
 function resaKnappar(l){
-  if(l==="gar")knappar([["🛑 Dra i handbromsen","rod",broms]]);
+  if(l==="gar")knappar([["🛑 Dra i handbromsen","rod",broms],["⏭ Hoppa till nästa ledtrådsnivå","",hoppa]]);
   else if(l==="pausad")knappar([["▶ Starta igen","gron",fortsatt],["✔ Visa svaret","",visaSvar]]);
   else knappar([["✔ Visa svaret","",visaSvar]]);
 }
@@ -177,23 +177,32 @@ function startaResa(){
   $("film").innerHTML=`<iframe title="Tågresa" allow="autoplay" src="https://www.youtube-nocookie.com/embed/${q.video}?autoplay=1&mute=1&controls=0&start=60&playsinline=1&enablejsapi=1&rel=0"></iframe>`;
   ledtrad();
 }
-function ledtrad(){
+let ledIdx=0;
+function ledtrad(forts){
   video("playVideo");
+  if(!forts)ledIdx=0;
   const lista=QUIZ[quiz][scener[idx].i].led[niva];
   kort(`<h2>Vart är vi på väg?</h2><p>${POANG.map((p,n)=>n===niva?`<b>[${p}]</b>`:p).join(" · ")}</p><h3>${POANG[niva]} poäng</h3><ul>${lista.map(l=>`<li>${esc(l)}</li>`).join("")}</ul>`);
   resaKnappar("gar");
   const nu=++varv;
-  const framåt=ms=>{if(nu!==varv)return;clearTimeout(timer);
-    timer=setTimeout(()=>{if(nu!==varv)return;if(niva<4){niva++;ledtrad()}else resanSlut()},ms)};
-  framåt(40000);
-  tala((niva?"":"Vart är vi på väg? ")+POANG[niva]+" poäng. "+lista.join(" "),()=>framåt(6000));
+  const nastaNiva=()=>{if(nu!==varv)return;if(niva<4){niva++;ledtrad()}else resanSlut()};
+  const las=()=>{
+    if(nu!==varv)return;clearTimeout(timer);
+    if(ledIdx>=lista.length){timer=setTimeout(nastaNiva,5000);return}
+    let klar=false;
+    const fram=()=>{if(klar||nu!==varv)return;klar=true;clearTimeout(timer);ledIdx++;timer=setTimeout(las,700)};
+    timer=setTimeout(fram,20000); // reserv om rösten inte fungerar
+    tala((ledIdx===0?POANG[niva]+" poäng. ":"")+lista[ledIdx],fram);
+  };
+  las();
 }
+function hoppa(){if(niva<4){niva++;ledtrad()}else resanSlut()}
 function broms(){
   stanna();bromsljud();bromsPoang=POANG[niva];
   $("kort").insertAdjacentHTML("afterbegin",`<p class="status">🛑 Handbromsen är dragen! Rätt svar nu ger ${bromsPoang} poäng.</p>`);
   resaKnappar("pausad");
 }
-function fortsatt(){bromsPoang=null;ledtrad()}
+function fortsatt(){bromsPoang=null;ledtrad(true)}
 function resanSlut(){
   stanna();
   $("kort").insertAdjacentHTML("afterbegin",`<p class="status">Resan är slut. Ingen gissade rätt?</p>`);
